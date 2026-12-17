@@ -87,3 +87,5 @@ html_theme = "classic"
 autoclass_content = "both"
 
 # -- Other options ----------------------------------------------------------
+
+linkcheck_ignore = [r"https://scixplorer\.org/.*"]

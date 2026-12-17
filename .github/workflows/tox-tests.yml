@@ -28,7 +28,7 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
 
         # Test python version 3.x
-        python-ver: [11, 12, 13]
+        python-ver: [12, 13, 14, 15]
 
         # Specify which tox environments to test in this list.
         # tox-env: [cov, alldeps, devdeps, astropylts]
@@ -51,7 +51,8 @@ jobs:
         python -m pip install tox
     - name: Test with tox
       run: |
-        tox -e py3${{ matrix.python-ver }}-${{ matrix.tox-env }}
+        tox -e py3${{ matrix.python-ver }}
+  #      tox -e py3${{ matrix.python-ver }}-${{ matrix.tox-env }}
 
   # Dev version test
   # dev_test:
