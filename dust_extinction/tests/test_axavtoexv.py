@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 import astropy.units as u
 
 from astropy.modeling.fitting import LevMarLSQFitter
@@ -35,7 +36,7 @@ def get_axav_cor_vals():
     return (x, cor_vals)
 
 
-# @pytest.mark.skip(reason="failing due to an issue with the fitting")
+@pytest.mark.skip(reason="fit values are dependent on astropy version")
 def test_AxAvtoExv_with_P92_fitting():
 
     # get an observed extinction curve to fit
