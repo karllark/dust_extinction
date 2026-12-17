@@ -61,6 +61,7 @@ def test_extinction_P92_single_values(xtest_vals):
     np.testing.assert_allclose(tmodel(x), cor_val, rtol=0.25, atol=0.01)
 
 
+@pytest.mark.skip(reason="fit values are dependent on astropy version")
 def test_P92_fitting():
 
     # get an observed extinction curve to fit
