@@ -1,10 +1,6 @@
 import numpy as np
 import pytest
-import astropy.units as u
 
-from astropy.modeling.fitting import LevMarLSQFitter
-
-from dust_extinction.shapes import P92
 from dust_extinction.conversions import AxAvToExv
 
 
