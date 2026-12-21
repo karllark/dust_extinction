@@ -53,7 +53,7 @@ def test_FM90_B3_fitting():
     """Test that FM90_B3 can be fitted with analytical derivatives"""
 
     # Generate test data
-    np.random.seed(42)
+    rng = np.random.default_rng(42)
     x_data = np.linspace(3.5, 8.0, 15)
 
     # True parameters
@@ -70,7 +70,7 @@ def test_FM90_B3_fitting():
         match="x has no units, assuming x units are inverse microns",
     ):
         y_true = model(x_data)
-        y_data = y_true + np.random.normal(0, 0.02, len(x_data))
+        y_data = y_true + rng.normal(0, 0.02, len(x_data))
         fitted_model = fitter(model_fit, x_data, y_data)
 
     # Verify fit converged to reasonable values

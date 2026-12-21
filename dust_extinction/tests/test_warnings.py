@@ -77,6 +77,17 @@ def test_units_nowarning_expected(model):
     assert len(record) == 0
 
 
+def test_spectral_units_equivalencies():
+    model = FM90()
+    x_wavenumber = np.array([3.5, 5.0, 8.0]) / u.micron
+    x_wavelength = 1.0 / x_wavenumber
+    x_frequency = x_wavenumber.to(u.Hz, equivalencies=u.spectral())
+
+    expected = model(x_wavenumber)
+    np.testing.assert_allclose(model(x_wavelength), expected)
+    np.testing.assert_allclose(model(x_frequency), expected)
+
+
 @pytest.mark.parametrize("model", param_ave_models_Rv)
 @pytest.mark.parametrize("Rv_invalid", [-1.0, 0.0, 1.9, 6.1, 10.0])
 def test_invalid_Rv_input(model, Rv_invalid):
