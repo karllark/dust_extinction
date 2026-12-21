@@ -1,4 +1,5 @@
 import importlib.resources as importlib_resources
+import warnings
 
 import numpy as np
 from scipy.interpolate import interp1d
@@ -7,6 +8,7 @@ from astropy.modeling.models import PowerLaw1D
 
 from .baseclasses import BaseExtModel
 from .shapes import P92, G21, _curve_F99_method
+from .warnings import SpectralUnitsWarning
 
 __all__ = [
     "RL85_MWGC",
@@ -1178,7 +1180,9 @@ class GCC09_MWAvg(BaseExtModel):
         )
 
         # return A(x)/A(V)
-        return p92_fit(x)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SpectralUnitsWarning)
+            return p92_fit(x)
 
 
 class F11_MWGC(BaseExtModel):
@@ -1412,7 +1416,9 @@ class G21_MWAvg(BaseExtModel):
 
         # return A(x)/A(V)
         # G21 a full dust_extinction model, hence send in x with units
-        return g21_fit(x)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SpectralUnitsWarning)
+            return g21_fit(x)
 
 
 class D22_MWAvg(BaseExtModel):

@@ -1,3 +1,5 @@
+import warnings
+
 import pytest
 
 import numpy as np
@@ -64,13 +66,13 @@ def test_dimensionless_unscaled_warning():
     np.testing.assert_array_equal(result_none, expected)
 
 
-@pytest.mark.skip("Testing for no warnings got more complicated/does not work")
 @pytest.mark.parametrize("model", all_models)
 def test_units_nowarning_expected(model):
     ext = model()
     x = [0.5 * (ext.x_range[0] + ext.x_range[1])] / u.micron
 
-    with pytest.warns() as record:
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("always")
         ext(x)
     assert len(record) == 0
 
@@ -104,7 +106,11 @@ def test_invalid_wavenumbers(model):
     tmodel = model()
     x_invalid_all = [-1.0, 0.9 * tmodel.x_range[0], 1.1 * tmodel.x_range[1]]
     for x_invalid in x_invalid_all:
-        _invalid_x_range(x_invalid, tmodel, tmodel.__class__.__name__)
+        with pytest.warns(
+            SpectralUnitsWarning,
+            match="x has no units, assuming x units are inverse microns",
+        ):
+            _invalid_x_range(x_invalid, tmodel, tmodel.__class__.__name__)
         _invalid_x_range(x_invalid / u.micron, tmodel, tmodel.__class__.__name__)
         _invalid_x_range(u.micron / x_invalid, tmodel, tmodel.__class__.__name__)
         _invalid_x_range(
@@ -115,8 +121,12 @@ def test_invalid_wavenumbers(model):
 @pytest.mark.parametrize("model", param_ave_models + ave_models)
 def test_extinguish_no_av_or_ebv(model):
     ext = model()
-    with pytest.raises(InputParameterError) as exc:
-        ext.extinguish(ext.x_range[0])
+    with pytest.warns(
+        SpectralUnitsWarning,
+        match="x has no units, assuming x units are inverse microns",
+    ):
+        with pytest.raises(InputParameterError) as exc:
+            ext.extinguish(ext.x_range[0])
     assert exc.value.args[0] == "neither Av or Ebv passed, one required"
 
 

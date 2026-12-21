@@ -1,8 +1,10 @@
 import numpy as np
+import pytest
 
 import astropy.units as u
 from astropy.modeling.fitting import LevMarLSQFitter
 from dust_extinction.shapes import _curve_F99_method, FM90_B3
+from dust_extinction.warnings import SpectralUnitsWarning
 
 
 def test_curve_F99_method_fm90_B3():
@@ -59,13 +61,17 @@ def test_FM90_B3_fitting():
 
     # Generate synthetic data
     model = FM90_B3(**true_params)
-    y_true = model(x_data)
-    y_data = y_true + np.random.normal(0, 0.02, len(x_data))
 
     # Fit using analytical derivatives
     fitter = LevMarLSQFitter()
     model_fit = FM90_B3()
-    fitted_model = fitter(model_fit, x_data, y_data)
+    with pytest.warns(
+        SpectralUnitsWarning,
+        match="x has no units, assuming x units are inverse microns",
+    ):
+        y_true = model(x_data)
+        y_data = y_true + np.random.normal(0, 0.02, len(x_data))
+        fitted_model = fitter(model_fit, x_data, y_data)
 
     # Verify fit converged to reasonable values
     for param_name, true_value in true_params.items():
