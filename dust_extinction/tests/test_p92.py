@@ -59,32 +59,3 @@ def test_extinction_P92_single_values(xtest_vals):
 
     # test
     np.testing.assert_allclose(tmodel(x), cor_val, rtol=0.25, atol=0.01)
-
-
-@pytest.mark.skip(reason="fit values are dependent on astropy version")
-def test_P92_fitting():
-
-    # get an observed extinction curve to fit
-    x_quant, y = get_axav_cor_vals()
-
-    x = x_quant.value
-
-    # change from defaults to make the best fit harder to find
-    p92_init = P92()
-
-    fit = LevMarLSQFitter()
-    # accuracy set to avoid warning the fit may have failed
-    p92_fit = fit(p92_init, x, y, acc=1e-2)
-
-    fit_vals = p92_fit._parameters
-
-    # fmt: off
-    good_vals = [220.43887482191883, 0.04772654363744676, 89.13955305851606, 2.0,
-                 17.53404746789474, 0.072502973523927, 1.6026274827983342,
-                 5.454549320255999, 0.05379254892041606, 0.2187391000979195,
-                 -1.9501411144824525, 2.0, 0.0, 13.0, 504.5387984216088, 2.0,
-                 0.0, 15.0, -5192.423852001501, 2.0, 0.0, 30.0,
-                 -10264.367792916015, 2.0]
-    # fmt: on
-
-    np.testing.assert_allclose(good_vals, fit_vals)
