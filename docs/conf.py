@@ -88,4 +88,7 @@ autoclass_content = "both"
 
 # -- Other options ----------------------------------------------------------
 
-linkcheck_ignore = [r"https://scixplorer\.org/.*"]
+linkcheck_ignore = [
+    r"https://scixplorer\.org/.*",
+    r"https://www\.ias\.u-psud\.fr/themis/",
+]

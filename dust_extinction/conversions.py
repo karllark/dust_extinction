@@ -5,7 +5,16 @@ __all__ = ["AxAvToExv"]
 
 class AxAvToExv(Fittable1DModel):
     """
-    Model to convert from A(x)/A(V) to E(x-V)
+    Convert normalized extinction, A(x)/A(V), to E(x-V).
+
+    This model applies
+
+    .. math::
+
+        E(x-V) = (A(x)/A(V) - 1) A(V).
+
+    It is useful when fitting a model normalized by A(V), such as P92,
+    to observed extinction values expressed as E(x-V).
 
     Parameters
     ----------
@@ -18,12 +27,12 @@ class AxAvToExv(Fittable1DModel):
     @staticmethod
     def evaluate(axav, Av):
         """
-        AlAvToElv function
+        Convert A(x)/A(V) values to E(x-V).
 
         Parameters
         ----------
         axav : np array (float)
-           E(x-V)/E(B-V) values
+           A(x)/A(V) values
 
         Returns
         -------

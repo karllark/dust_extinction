@@ -1,6 +1,8 @@
 import numpy as np
 import pytest
 
+import astropy.units as u
+
 from dust_extinction.conv_functions import unred
 from dust_extinction.parameter_averages import G23, F99
 
@@ -12,7 +14,7 @@ class TestUnred:
         """Test basic functionality of unred function"""
         # Create test data
         wave = np.linspace(3000, 8000, 100)  # 3000-8000 Angstroms
-        flux = np.random.random(100)  # Random flux values
+        flux = np.linspace(0.1, 1.0, 100)
         ebv = 0.1
 
         # Test unred function (default should be G23)
@@ -40,7 +42,7 @@ class TestUnred:
     def test_rv_dependence(self):
         """Test that different R_V values produce different results"""
         wave = np.linspace(3000, 8000, 100)
-        flux = np.random.random(100)
+        flux = np.linspace(0.1, 1.0, 100)
         ebv = 0.1
 
         # Test with different R_V values (G23 valid range: 2.3-5.6)
@@ -56,7 +58,7 @@ class TestUnred:
     def test_g23_vs_f99(self):
         """Test that G23 (default) and F99 give different results"""
         wave = np.linspace(3000, 8000, 100)
-        flux = np.random.random(100)
+        flux = np.linspace(0.1, 1.0, 100)
         ebv = 0.1
 
         # Default should be G23
@@ -72,7 +74,7 @@ class TestUnred:
     def test_error_handling(self):
         """Test error handling"""
         wave = np.linspace(3000, 8000, 100)
-        flux = np.random.random(50)  # Different size
+        flux = np.linspace(0.1, 1.0, 50)
         ebv = 0.1
 
         # Should raise an error
@@ -105,21 +107,25 @@ class TestUnred:
         assert result_short.shape == flux.shape
         assert result_long.shape == flux.shape
 
-    def test_units_handling(self):
-        """Test that function handles different input units properly"""
-        # Test with simple arrays (no units)
-        wave = np.linspace(3000, 8000, 100)
-        flux = np.random.random(100)
+    def test_wavelengths_are_angstroms(self):
+        """Test that wavelengths in Angstroms are converted to inverse microns."""
+        wave = np.array([3000.0, 5000.0, 8000.0])
+        flux = np.array([0.5, 1.0, 1.5])
         ebv = 0.1
 
-        # Should work with plain numpy arrays
-        result = unred(wave, flux, ebv)
-        assert result.shape == flux.shape
+        model = G23(Rv=3.1)
+        x = (1e4 / wave) / u.micron
+        expected = flux * np.power(10.0, 0.4 * model(x) * ebv * 3.1)
+
+        np.testing.assert_allclose(
+            unred(wave, flux, ebv, ext_model=model),
+            expected,
+        )
 
     def test_extinction_model_parameter(self):
         """Test using custom extinction models"""
         wave = np.linspace(3000, 8000, 100)
-        flux = np.random.random(100)
+        flux = np.linspace(0.1, 1.0, 100)
         ebv = 0.1
 
         # Test with G23 model directly
@@ -136,7 +142,7 @@ class TestUnred:
     def test_zero_ebv(self):
         """Test that zero E(B-V) returns original flux"""
         wave = np.linspace(3000, 8000, 100)
-        flux = np.random.random(100)
+        flux = np.linspace(0.1, 1.0, 100)
         ebv = 0.0
 
         result = unred(wave, flux, ebv)
@@ -145,7 +151,7 @@ class TestUnred:
     def test_consistency_check(self):
         """Test that unred + redden gives back original flux"""
         wave = np.linspace(3000, 8000, 100)
-        original_flux = np.random.random(100)
+        original_flux = np.linspace(0.1, 1.0, 100)
         ebv = 0.1
 
         # Deredden then redden should give back original
@@ -157,7 +163,7 @@ class TestUnred:
     def test_default_is_g23(self):
         """Test that default unred uses G23 model"""
         wave = np.linspace(3000, 8000, 100)
-        flux = np.random.random(100)
+        flux = np.linspace(0.1, 1.0, 100)
         ebv = 0.1
 
         # Default should use G23
